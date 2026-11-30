@@ -135,33 +135,15 @@
     <header class="app-header">
       <div class="header-brand">
         <span class="brand-blaze" aria-hidden="true"></span>
-        <h1>Touch Grass</h1>
+        <div class="header-titles">
+          <h1>Touch Grass</h1>
+          <span id="current-page-tag" class="page-tag">Planning Outing</span>
+        </div>
       </div>
       <div class="header-actions">
         <button type="button" id="manual-install-btn" class="install-badge-btn" hidden title="Install as app">📱 Install</button>
       </div>
     </header>
-
-    <!-- App Navigation Tabs (Segmented Control on Desktop / Fixed Nav Bar on Mobile) -->
-    <nav class="app-nav" aria-label="Main Navigation">
-      <button type="button" class="nav-tab active" data-tab="plan" aria-controls="view-plan" aria-selected="true">
-        <span class="nav-tab-icon">🌿</span>
-        <span class="nav-tab-label">Plan</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="outing" aria-controls="view-outing" aria-selected="false">
-        <span class="nav-tab-icon">🧭</span>
-        <span class="nav-tab-label">Outing</span>
-        <span id="outing-nav-badge" class="nav-badge" hidden>●</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="journal" aria-controls="view-journal" aria-selected="false">
-        <span class="nav-tab-icon">📓</span>
-        <span class="nav-tab-label">Journal</span>
-      </button>
-      <button type="button" class="nav-tab" data-tab="settings" aria-controls="view-settings" aria-selected="false">
-        <span class="nav-tab-icon">⚙️</span>
-        <span class="nav-tab-label">Settings</span>
-      </button>
-    </nav>
 
     <!-- ==================== VIEW 1: PLAN ==================== -->
     <div id="view-plan" class="app-view active" role="tabpanel" aria-labelledby="tab-plan">
@@ -360,6 +342,40 @@
       <p>Touch Grass Planner • Runs as a progressive web app with zero tracking.</p>
     </footer>
   </main>
+
+  <!-- Persistent Bottom Navigation Bar (Stays pinned to bottom across all pages) -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Main Navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bottom-nav-item nav-tab active" data-tab="plan" aria-controls="view-plan" aria-selected="true">
+        <span class="nav-icon-wrap">
+          <span class="nav-tab-icon">🌿</span>
+        </span>
+        <span class="nav-tab-label">Plan</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item nav-tab" data-tab="outing" aria-controls="view-outing" aria-selected="false">
+        <span class="nav-icon-wrap">
+          <span class="nav-tab-icon">🧭</span>
+          <span id="outing-nav-badge" class="nav-badge" hidden>●</span>
+        </span>
+        <span class="nav-tab-label">Outing</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item nav-tab" data-tab="journal" aria-controls="view-journal" aria-selected="false">
+        <span class="nav-icon-wrap">
+          <span class="nav-tab-icon">📓</span>
+        </span>
+        <span class="nav-tab-label">Journal</span>
+      </button>
+
+      <button type="button" class="bottom-nav-item nav-tab" data-tab="settings" aria-controls="view-settings" aria-selected="false">
+        <span class="nav-icon-wrap">
+          <span class="nav-tab-icon">⚙️</span>
+        </span>
+        <span class="nav-tab-label">Settings</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Leaflet Map JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>

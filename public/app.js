@@ -136,13 +136,25 @@ updateOnlineStatus();
 
 // ---------- App Navigation & View Switching ----------
 function switchTab(targetTab) {
-  const tabs = document.querySelectorAll(".nav-tab");
+  const tabs = document.querySelectorAll(".nav-tab, .bottom-nav-item");
   const views = {
     plan: $("view-plan"),
     outing: $("view-outing"),
     journal: $("view-journal"),
     settings: $("view-settings"),
   };
+
+  const pageTitles = {
+    plan: "Planning Outing",
+    outing: "Active Outing & Map",
+    journal: "Field Journal & Habits",
+    settings: "Preferences & AI",
+  };
+
+  const pageTag = $("current-page-tag");
+  if (pageTag && pageTitles[targetTab]) {
+    pageTag.textContent = pageTitles[targetTab];
+  }
 
   tabs.forEach((tab) => {
     const isTarget = tab.dataset.tab === targetTab;
@@ -166,12 +178,15 @@ function switchTab(targetTab) {
         try { leafletMap.invalidateSize(); } catch {}
       }, 150);
     }
+  } else if (targetTab === "journal") {
+    renderFieldJournalList();
+    renderBadges();
   }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-document.querySelectorAll(".nav-tab").forEach((btn) => {
+document.querySelectorAll(".nav-tab, .bottom-nav-item").forEach((btn) => {
   btn.addEventListener("click", () => {
     haptic(15);
     switchTab(btn.dataset.tab);
@@ -197,6 +212,9 @@ if (backToSuggestionsBtn) {
     }
   });
 }
+
+// Set initial tab state
+switchTab("plan");
 
 // ---------- Settings & Preferences ----------
 const prefAllowDark = $("pref-allow-dark");
