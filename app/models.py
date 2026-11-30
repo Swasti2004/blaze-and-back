@@ -56,6 +56,10 @@ class Weather(BaseModel):
     is_day: bool
     thunderstorm: bool
     summary: str
+    sunset: str | None = None
+    sunrise: str | None = None
+    uv_index: float | None = None
+    golden_hour: bool = False
 
 
 class Place(BaseModel):
@@ -73,6 +77,14 @@ class Place(BaseModel):
             f"https://www.openstreetmap.org/?mlat={self.lat}&mlon={self.lon}"
             f"#map=17/{self.lat}/{self.lon}"
         )
+
+    @property
+    def google_maps_url(self) -> str:
+        return f"https://www.google.com/maps/dir/?api=1&destination={self.lat},{self.lon}&travelmode=walking"
+
+    @property
+    def apple_maps_url(self) -> str:
+        return f"https://maps.apple.com/?daddr={self.lat},{self.lon}&dirflg=w"
 
 
 class Pick(BaseModel):
@@ -100,6 +112,8 @@ class SuggestionOut(BaseModel):
     walk_minutes: int
     distance_m: int
     osm_url: str
+    google_maps_url: str | None = None
+    apple_maps_url: str | None = None
     activity: str
     reason: str
     duration_minutes: int

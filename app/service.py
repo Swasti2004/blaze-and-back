@@ -51,6 +51,8 @@ def _to_output(pick: Pick, place: Place) -> SuggestionOut:
         walk_minutes=place.walk_minutes,
         distance_m=place.distance_m,
         osm_url=place.osm_url,
+        google_maps_url=place.google_maps_url,
+        apple_maps_url=place.apple_maps_url,
         activity=pick.activity,
         reason=pick.reason,
         duration_minutes=pick.duration_minutes,

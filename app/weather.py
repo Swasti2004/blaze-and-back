@@ -53,6 +53,33 @@ def parse_weather(payload: dict, horizon_hours: int = HORIZON_HOURS) -> Weather:
     probabilities = (payload.get("hourly") or {}).get("precipitation_probability") or []
     window = [p for p in probabilities[:horizon_hours] if p is not None]
     code = int(current.get("weather_code", -1))
+
+    daily = payload.get("daily") or {}
+    sunsets = daily.get("sunset") or []
+    sunrises = daily.get("sunrise") or []
+    uv_indices = daily.get("uv_index_max") or []
+
+    sunset_val = sunsets[0] if sunsets else None
+    sunrise_val = sunrises[0] if sunrises else None
+    uv_val = float(uv_indices[0]) if uv_indices and uv_indices[0] is not None else None
+
+    sunset_str = None
+    golden_hour = False
+    if sunset_val:
+        sunset_str = sunset_val.split("T")[-1][:5]
+        try:
+            curr_time = current.get("time")
+            if curr_time and "T" in curr_time:
+                c_h, c_m = map(int, curr_time.split("T")[-1][:5].split(":"))
+                s_h, s_m = map(int, sunset_str.split(":"))
+                diff = (s_h * 60 + s_m) - (c_h * 60 + c_m)
+                if 0 <= diff <= 75:
+                    golden_hour = True
+        except Exception:
+            pass
+
+    sunrise_str = sunrise_val.split("T")[-1][:5] if sunrise_val else None
+
     return Weather(
         temperature_c=float(current["temperature_2m"]),
         feels_like_c=float(current.get("apparent_temperature", current["temperature_2m"])),
@@ -62,6 +89,10 @@ def parse_weather(payload: dict, horizon_hours: int = HORIZON_HOURS) -> Weather:
         is_day=bool(current.get("is_day", 1)),
         thunderstorm=code in _THUNDER,
         summary=describe_code(code),
+        sunset=sunset_str,
+        sunrise=sunrise_str,
+        uv_index=uv_val,
+        golden_hour=golden_hour,
     )
 
 
@@ -77,6 +108,7 @@ async def fetch_weather(
             "current": "temperature_2m,apparent_temperature,is_day,precipitation,"
             "weather_code,wind_speed_10m",
             "hourly": "precipitation_probability",
+            "daily": "sunrise,sunset,uv_index_max",
             "forecast_hours": HORIZON_HOURS,
             "timezone": "auto",
         },

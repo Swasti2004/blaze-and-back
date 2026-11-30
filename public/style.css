@@ -652,6 +652,399 @@ button[disabled] { opacity: 0.6; cursor: progress; }
   color: var(--muted);
 }
 
+/* ---------- Habit Bar & Badges ---------- */
+.habit-bar {
+  margin: 1rem 0 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.habit-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.habit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.streak-fire {
+  font-size: 1.15rem;
+}
+.badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.badge-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  background: var(--spruce-light);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--spruce-dark);
+}
+
+/* ---------- Environmental Weather Pills ---------- */
+.weather-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.env-badges-wrap {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.env-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.sunset-badge {
+  background: #fdf2d8;
+  color: #8b5711;
+  border: 1px solid #ecc987;
+}
+.uv-badge {
+  background: #e8f3fc;
+  color: #1a5ea8;
+  border: 1px solid #b7d7f7;
+}
+
+/* ---------- Interactive Mini-Map ---------- */
+.outing-map-wrapper {
+  margin: 1rem 0;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e2ebe6;
+  position: relative;
+  height: 220px;
+}
+.outing-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ---------- Outing Actions Hub ---------- */
+.outing-primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 0.75rem;
+}
+.companion-start-btn {
+  flex: 2 1 14rem;
+  background: #14594c !important;
+  font-size: 1rem;
+}
+.nav-links-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+.nav-links-label {
+  font-weight: 700;
+  color: var(--muted);
+}
+.nav-btn {
+  padding: 0.35rem 0.75rem !important;
+  min-height: 2rem !important;
+  font-size: 0.8125rem !important;
+  background: #fff !important;
+}
+.social-calendar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+.cal-btn {
+  padding: 0.35rem 0.65rem !important;
+  min-height: 2rem !important;
+  font-size: 0.8125rem !important;
+  background: #f5f8f6 !important;
+  border: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+}
+.cal-btn:hover {
+  background: #e3ece6 !important;
+  color: var(--ink) !important;
+}
+
+/* ---------- Fullscreen Companion Overlay ---------- */
+.companion-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(18, 52, 48, 0.96);
+  backdrop-filter: blur(10px);
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.companion-overlay[hidden] {
+  display: none !important;
+}
+.companion-card {
+  width: 100%;
+  max-width: 28rem;
+  background: #163e38;
+  border: 2px solid #336e64;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+.companion-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.companion-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #6ee7b7;
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.3); }
+}
+.companion-close {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.25rem;
+  cursor: pointer;
+  min-height: auto;
+  padding: 0.25rem;
+}
+.companion-card h2 {
+  margin: 0.25rem 0;
+  font-size: 1.65rem;
+  color: #fff;
+}
+.companion-act-text {
+  color: #a7f3d0;
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
+}
+.companion-timer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+.timer-tile {
+  background: #0f2d29;
+  border: 1.5px solid #285a51;
+  border-radius: 12px;
+  padding: 0.875rem 0.75rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+.timer-caption {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #94d2bd;
+}
+.timer-digit {
+  font-size: 2.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin: 0.25rem 0;
+}
+.timer-sub {
+  font-size: 0.75rem;
+  color: #94d2bd;
+}
+.companion-alert-banner {
+  background: #9b2c1f;
+  border: 1.5px solid #cf3f2e;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.companion-alert-banner p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+.companion-meta {
+  margin: 1rem 0;
+  font-size: 0.9375rem;
+  color: #d1fae5;
+}
+.phone-away-tip {
+  font-size: 0.8125rem;
+  color: #94d2bd;
+  margin-top: 0.4rem;
+}
+.companion-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.companion-footer-actions button {
+  width: 100%;
+}
+
+/* ---------- Field Journal Modal & History ---------- */
+.journal-dialog {
+  padding: 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  max-width: 28rem;
+  width: calc(100% - 2rem);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+.journal-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+.journal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.journal-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.mood-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  margin: 0.75rem 0 1rem;
+}
+.mood-selector label {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  padding: 0.5rem 0.4rem;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mood-selector input {
+  position: absolute;
+  opacity: 0;
+}
+.mood-selector input:checked + span {
+  color: var(--spruce);
+  font-weight: 800;
+}
+.mood-selector label:has(input:checked) {
+  border-color: var(--spruce);
+  background: var(--spruce-light);
+}
+.journal-file-input {
+  display: block;
+  width: 100%;
+  margin: 0.35rem 0 0.75rem;
+  font-size: 0.875rem;
+}
+.photo-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+}
+.photo-preview-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.journal-dialog-actions {
+  margin-top: 1.25rem;
+}
+.journal-dialog-actions button {
+  width: 100%;
+}
+.history-entry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.history-mood-badge {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--spruce);
+}
+.history-note-text {
+  margin: 0.35rem 0;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--ink);
+}
+.history-photo-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  margin-top: 0.4rem;
+  border: 1px solid var(--line);
+}
+
 footer {
   margin-top: 3.5rem;
   color: var(--muted);

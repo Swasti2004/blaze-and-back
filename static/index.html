@@ -19,13 +19,16 @@
   <link rel="alternate icon" type="image/png" href="/icons/icon-32.png">
 
   <title>Touch Grass Planner</title>
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <!-- Offline status indicator -->
   <div id="offline-banner" class="offline-banner" role="status" hidden>
     <span class="offline-dot"></span>
-    <span>Offline mode — saved outings are still accessible.</span>
+    <span>Offline mode — saved outings and map cache still available.</span>
   </div>
 
   <!-- PWA Install prompt banner -->
@@ -49,6 +52,85 @@
     <button type="button" id="dismiss-ios-hint" class="text-btn">Got it</button>
   </div>
 
+  <!-- Outing Companion Fullscreen Modal ("Put Phone Away" Mode) -->
+  <aside id="companion-overlay" class="companion-overlay" role="dialog" aria-label="Active Outing Companion" hidden>
+    <div class="companion-card">
+      <div class="companion-top-bar">
+        <div class="companion-status-pill">
+          <span class="pulse-dot"></span>
+          <span>OUTING ACTIVE</span>
+        </div>
+        <button type="button" id="close-companion" class="companion-close" aria-label="Close companion">✕</button>
+      </div>
+
+      <h2 id="companion-place">Nature Outing</h2>
+      <p id="companion-activity" class="companion-act-text"></p>
+
+      <div class="companion-timer-grid">
+        <div class="timer-tile">
+          <span class="timer-caption">STAY TIME</span>
+          <span id="companion-stay-timer" class="timer-digit">00:00</span>
+          <span class="timer-sub">at the place</span>
+        </div>
+        <div class="timer-tile">
+          <span class="timer-caption">TOTAL OUTING</span>
+          <span id="companion-total-timer" class="timer-digit">00:00</span>
+          <span class="timer-sub">round trip</span>
+        </div>
+      </div>
+
+      <div id="companion-alert" class="companion-alert-banner" hidden>
+        <span class="bell-icon">🔔</span>
+        <div>
+          <strong>Time to walk back!</strong>
+          <p>Head home now to make it within your time budget.</p>
+        </div>
+      </div>
+
+      <div class="companion-meta">
+        <p>Return by: <strong id="companion-return-time">--:--</strong></p>
+        <p class="phone-away-tip">🌿 Put your phone in your pocket. A chime & vibration will sound when it's time to head back.</p>
+      </div>
+
+      <div class="companion-footer-actions">
+        <button type="button" id="companion-finish-btn" class="primary">I'm Home (Complete Outing)</button>
+        <button type="button" id="companion-pause-btn" class="secondary">Minimize</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Journal Entry Modal (when marking "I went") -->
+  <dialog id="journal-dialog" class="journal-dialog">
+    <form id="journal-form" method="dialog">
+      <div class="journal-header">
+        <h3>🌱 Log Field Journal</h3>
+        <button type="button" id="close-journal" class="install-dismiss" aria-label="Close">✕</button>
+      </div>
+      <p class="hint">Record how your break felt. Stored privately on your device.</p>
+      
+      <div class="mood-selector" aria-label="How did it feel?">
+        <label><input type="radio" name="mood" value="🌿 Refreshing" checked> <span>🌿 Refreshing</span></label>
+        <label><input type="radio" name="mood" value="☀️ Sunny & bright"> <span>☀️ Sunny</span></label>
+        <label><input type="radio" name="mood" value="🏃 Energizing walk"> <span>🏃 Active</span></label>
+        <label><input type="radio" name="mood" value="🤫 Peaceful & quiet"> <span>🤫 Quiet</span></label>
+      </div>
+
+      <label for="journal-note">Field Note (optional)</label>
+      <input type="text" id="journal-note" maxlength="140" placeholder="e.g. Saw golden autumn leaves, quiet bench by the pond">
+
+      <label for="journal-photo-input">Snap or attach photo (optional)</label>
+      <input type="file" id="journal-photo-input" accept="image/*" class="journal-file-input">
+      <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
+        <img id="photo-preview" src="" alt="Photo preview" class="photo-preview-thumb">
+        <button type="button" id="remove-photo" class="text-btn small">Remove</button>
+      </div>
+
+      <div class="journal-dialog-actions">
+        <button type="submit" id="save-journal-btn" class="primary">Save Outing Entry</button>
+      </div>
+    </form>
+  </dialog>
+
   <main>
     <header>
       <div class="header-brand">
@@ -56,8 +138,23 @@
         <h1>Touch Grass Planner</h1>
       </div>
       <p class="lede">Tell it how long you have. It picks somewhere nearby, then you put the phone away.</p>
+      
+      <!-- Grass Streak & Habit Badges Header -->
+      <section class="habit-bar" aria-label="Your outdoor habits">
+        <div class="habit-stats">
+          <div class="habit-chip" title="Consecutive days outdoors">
+            <span class="streak-fire">🔥</span>
+            <span><strong id="streak-days">0</strong> day streak</span>
+          </div>
+          <div class="habit-chip" title="Total minutes outside logged">
+            <span>⏱️ <strong id="total-minutes-out">0</strong>m total</span>
+          </div>
+        </div>
+        <div id="badges-row" class="badges-row" aria-label="Earned outdoor badges"></div>
+      </section>
+
       <div class="header-status-row">
-        <p id="engine-status" class="status" role="status">Checking for the local model.</p>
+        <p id="engine-status" class="status" role="status">Checking for model...</p>
         <button type="button" id="manual-install-btn" class="install-badge-btn" hidden title="Install as app">📱 Install App</button>
       </div>
     </header>
@@ -126,7 +223,13 @@
 
     <section id="results" aria-live="polite" hidden>
       <h2 id="results-heading" tabindex="-1">Suggestions</h2>
-      <p id="weather-line" class="weather"></p>
+      <div class="weather-row">
+        <p id="weather-line" class="weather"></p>
+        <div id="env-badges" class="env-badges-wrap">
+          <span id="sunset-badge" class="env-badge sunset-badge" hidden>🌅 Sunset</span>
+          <span id="uv-badge" class="env-badge uv-badge" hidden>☀️ UV</span>
+        </div>
+      </div>
       <ul id="notes" class="notes"></ul>
       <ol id="suggestions" class="suggestions"></ol>
     </section>
@@ -136,32 +239,56 @@
       <div class="outing-body">
         <p id="outing-plan"></p>
         <p id="outing-coords" class="hint"></p>
-        <div class="actions">
-          <button type="button" id="save-card" class="primary">Save card to this device</button>
-          <button type="button" id="share-card" class="secondary" title="Share with a friend" hidden>
-            <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            Share
-          </button>
-          <a id="open-map" class="button secondary" target="_blank" rel="noopener noreferrer">Open in maps</a>
-          <button type="button" id="mark-done" class="secondary">I went</button>
+
+        <!-- Interactive Leaflet Mini-Map Container -->
+        <div id="outing-map-wrapper" class="outing-map-wrapper">
+          <div id="outing-map" class="outing-map" aria-label="Route map preview"></div>
         </div>
+
+        <!-- Outing Action Hub -->
+        <div class="outing-primary-actions">
+          <button type="button" id="start-companion-btn" class="primary companion-start-btn">
+            ⏱️ Start Outing (Companion Mode)
+          </button>
+          <button type="button" id="mark-done" class="secondary">🌱 I Went (Log Journal)</button>
+        </div>
+
+        <div class="nav-links-row">
+          <span class="nav-links-label">Open Navigation:</span>
+          <a id="nav-gmaps" class="button nav-btn" target="_blank" rel="noopener noreferrer">Google Maps</a>
+          <a id="nav-amaps" class="button nav-btn" target="_blank" rel="noopener noreferrer">Apple Maps</a>
+          <a id="nav-osm" class="button nav-btn" target="_blank" rel="noopener noreferrer">OSM</a>
+        </div>
+
+        <div class="social-calendar-row">
+          <button type="button" id="block-gcal" class="cal-btn" title="Block time on Google Calendar">📅 Block Calendar</button>
+          <button type="button" id="download-ics" class="cal-btn" title="Download .ics file for Apple/Outlook">📥 .ics File</button>
+          <button type="button" id="walk-with-me" class="cal-btn" title="Invite a friend or coworker">👋 Walk with Me</button>
+          <button type="button" id="save-card" class="cal-btn">💾 Save Offline Card</button>
+          <button type="button" id="share-card" class="cal-btn" hidden>📤 Share</button>
+        </div>
+
         <p id="outing-status" class="hint" aria-live="polite"></p>
       </div>
     </section>
 
+    <!-- Digital Field Journal & History Section -->
     <section id="history-section" aria-live="polite">
       <div class="history-header">
-        <h2>Recent outings</h2>
-        <button type="button" id="clear-history" class="secondary">Clear history</button>
+        <h2>Field Journal & Past Breaks</h2>
+        <button type="button" id="clear-history" class="secondary small">Clear history</button>
       </div>
-      <p id="history-empty" class="hint">No outings recorded yet.</p>
+      <p id="history-empty" class="hint">No outings recorded yet. Step outside and log your first!</p>
       <ul id="history-list" class="history-list"></ul>
     </section>
 
     <footer>
-      <p>Open data from OpenStreetMap and Open-Meteo. Runs as a progressive web app on your phone or laptop.</p>
+      <p>Open data from OpenStreetMap and Open-Meteo. Runs as a progressive web app with zero tracking.</p>
     </footer>
   </main>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 </html>
