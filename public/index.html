@@ -132,13 +132,173 @@
   </dialog>
 
   <main>
-    <header>
+    <header class="app-header">
       <div class="header-brand">
         <span class="brand-blaze" aria-hidden="true"></span>
-        <h1>Touch Grass Planner</h1>
+        <h1>Touch Grass</h1>
       </div>
+      <div class="header-actions">
+        <button type="button" id="manual-install-btn" class="install-badge-btn" hidden title="Install as app">📱 Install</button>
+      </div>
+    </header>
+
+    <!-- App Navigation Tabs (Segmented Control on Desktop / Fixed Nav Bar on Mobile) -->
+    <nav class="app-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-tab active" data-tab="plan" aria-controls="view-plan" aria-selected="true">
+        <span class="nav-tab-icon">🌿</span>
+        <span class="nav-tab-label">Plan</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="outing" aria-controls="view-outing" aria-selected="false">
+        <span class="nav-tab-icon">🧭</span>
+        <span class="nav-tab-label">Outing</span>
+        <span id="outing-nav-badge" class="nav-badge" hidden>●</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="journal" aria-controls="view-journal" aria-selected="false">
+        <span class="nav-tab-icon">📓</span>
+        <span class="nav-tab-label">Journal</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="settings" aria-controls="view-settings" aria-selected="false">
+        <span class="nav-tab-icon">⚙️</span>
+        <span class="nav-tab-label">Settings</span>
+      </button>
+    </nav>
+
+    <!-- ==================== VIEW 1: PLAN ==================== -->
+    <div id="view-plan" class="app-view active" role="tabpanel" aria-labelledby="tab-plan">
       <p class="lede">Tell it how long you have. It picks somewhere nearby, then you put the phone away.</p>
-      
+
+      <form id="plan-form" novalidate>
+        <fieldset class="time">
+          <legend>Time free</legend>
+          <p class="big-number"><output id="minutes-out" for="minutes">45</output> <span>minutes</span></p>
+          <label class="sr-only" for="minutes">Minutes free</label>
+          <input id="minutes" name="minutes" type="range" min="15" max="240" step="5" value="45">
+          <div class="time-presets" aria-label="Quick time selection">
+            <button type="button" class="preset-btn" data-mins="15">15m</button>
+            <button type="button" class="preset-btn" data-mins="30">30m</button>
+            <button type="button" class="preset-btn active" data-mins="45">45m</button>
+            <button type="button" class="preset-btn" data-mins="60">60m</button>
+            <button type="button" class="preset-btn" data-mins="90">90m</button>
+            <button type="button" class="preset-btn" data-mins="120">2h</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="energy">
+          <legend>Energy</legend>
+          <div class="segments">
+            <input type="radio" id="energy-low" name="energy" value="low">
+            <label for="energy-low">Low</label>
+            <input type="radio" id="energy-medium" name="energy" value="medium" checked>
+            <label for="energy-medium">Medium</label>
+            <input type="radio" id="energy-high" name="energy" value="high">
+            <label for="energy-high">High</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="where">
+          <legend>Where are you?</legend>
+          <button type="button" id="locate" class="secondary location-btn">
+            <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
+            Use my location
+          </button>
+          <p id="locate-status" class="hint" aria-live="polite"></p>
+          <label for="place">Or type a town or city</label>
+          <input id="place" name="place" type="text" autocomplete="off" maxlength="120" placeholder="e.g. Cambridge, Oxford, Seattle">
+          <p class="hint">Your coordinates stay private. Rounded to ~100m before looking up weather & parks.</p>
+        </fieldset>
+
+        <fieldset class="interests">
+          <div class="interests-header">
+            <legend>What sounds good? (optional)</legend>
+            <button type="button" id="surprise" class="surprise-btn" title="Can't decide? Let Gemma pick a spontaneous outdoor adventure">✨ Surprise me</button>
+          </div>
+          <div class="chips">
+            <input type="checkbox" id="i-quiet" name="interest" value="quiet"><label for="i-quiet">Quiet</label>
+            <input type="checkbox" id="i-water" name="interest" value="water"><label for="i-water">Water</label>
+            <input type="checkbox" id="i-views" name="interest" value="views"><label for="i-views">Views</label>
+            <input type="checkbox" id="i-greenery" name="interest" value="greenery"><label for="i-greenery">Greenery</label>
+            <input type="checkbox" id="i-exercise" name="interest" value="exercise"><label for="i-exercise">Exercise</label>
+            <input type="checkbox" id="i-photography" name="interest" value="photography"><label for="i-photography">Photography</label>
+          </div>
+          <label for="custom-interests">Or type your own mood or activity</label>
+          <input id="custom-interests" name="custom-interests" type="text" autocomplete="off" maxlength="80" placeholder="e.g. read a book, dog walk, bird watching">
+        </fieldset>
+
+        <button type="submit" id="go" class="primary">Find somewhere outside</button>
+      </form>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <section id="results" aria-live="polite" hidden>
+        <div class="results-header-row">
+          <h2 id="results-heading" tabindex="-1">Suggestions</h2>
+          <span class="results-tip">Tap a card to preview route on map</span>
+        </div>
+        <div class="weather-row">
+          <p id="weather-line" class="weather"></p>
+          <div id="env-badges" class="env-badges-wrap">
+            <span id="sunset-badge" class="env-badge sunset-badge" hidden>🌅 Sunset</span>
+            <span id="uv-badge" class="env-badge uv-badge" hidden>☀️ UV</span>
+          </div>
+        </div>
+        <ul id="notes" class="notes"></ul>
+        <ol id="suggestions" class="suggestions"></ol>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: OUTING ==================== -->
+    <div id="view-outing" class="app-view" role="tabpanel" aria-labelledby="tab-outing" hidden>
+      <div id="outing-empty-state" class="empty-state-card">
+        <div class="empty-state-icon">🧭</div>
+        <h3>No outing selected yet</h3>
+        <p>Choose a suggestion in the <strong>Plan</strong> tab to preview the map, get walking directions, or start the distraction-free Companion timer.</p>
+        <button type="button" id="go-to-plan-btn" class="primary">🌿 Plan an Outing</button>
+      </div>
+
+      <section id="outing" hidden>
+        <div class="outing-nav-bar">
+          <button type="button" id="back-to-suggestions-btn" class="back-link-btn">← Back to suggestions</button>
+        </div>
+        <h2>Your outing</h2>
+        <div class="outing-body">
+          <p id="outing-plan"></p>
+          <p id="outing-coords" class="hint"></p>
+
+          <!-- Interactive Leaflet Mini-Map Container -->
+          <div id="outing-map-wrapper" class="outing-map-wrapper">
+            <div id="outing-map" class="outing-map" aria-label="Route map preview"></div>
+          </div>
+
+          <!-- Outing Action Hub -->
+          <div class="outing-primary-actions">
+            <button type="button" id="start-companion-btn" class="primary companion-start-btn">
+              ⏱️ Start Outing (Companion Mode)
+            </button>
+            <button type="button" id="mark-done" class="secondary">🌱 I Went (Log Journal)</button>
+          </div>
+
+          <div class="nav-links-row">
+            <span class="nav-links-label">Open Navigation:</span>
+            <a id="nav-gmaps" class="button nav-btn" target="_blank" rel="noopener noreferrer">Google Maps</a>
+            <a id="nav-amaps" class="button nav-btn" target="_blank" rel="noopener noreferrer">Apple Maps</a>
+            <a id="nav-osm" class="button nav-btn" target="_blank" rel="noopener noreferrer">OSM</a>
+          </div>
+
+          <div class="social-calendar-row">
+            <button type="button" id="block-gcal" class="cal-btn" title="Block time on Google Calendar">📅 Block Calendar</button>
+            <button type="button" id="download-ics" class="cal-btn" title="Download .ics file for Apple/Outlook">📥 .ics File</button>
+            <button type="button" id="walk-with-me" class="cal-btn" title="Invite a friend or coworker">👋 Walk with Me</button>
+            <button type="button" id="save-card" class="cal-btn">💾 Save Offline Card</button>
+            <button type="button" id="share-card" class="cal-btn" hidden>📤 Share</button>
+          </div>
+
+          <p id="outing-status" class="hint" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 3: JOURNAL & HABITS ==================== -->
+    <div id="view-journal" class="app-view" role="tabpanel" aria-labelledby="tab-journal" hidden>
       <!-- Grass Streak & Habit Badges Header -->
       <section class="habit-bar" aria-label="Your outdoor habits">
         <div class="habit-stats">
@@ -153,137 +313,51 @@
         <div id="badges-row" class="badges-row" aria-label="Earned outdoor badges"></div>
       </section>
 
-      <div class="header-status-row">
+      <!-- Digital Field Journal & History Section -->
+      <section id="history-section" aria-live="polite">
+        <div class="history-header">
+          <h2>Field Journal & Past Breaks</h2>
+          <button type="button" id="clear-history" class="secondary small">Clear history</button>
+        </div>
+        <p id="history-empty" class="hint">No outings recorded yet. Step outside and log your first!</p>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 4: SETTINGS & INFO ==================== -->
+    <div id="view-settings" class="app-view" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <h2>Settings & Preferences</h2>
+      
+      <div class="settings-card">
+        <h3>Reasoning & AI Engine</h3>
         <p id="engine-status" class="status" role="status">Checking for model...</p>
-        <button type="button" id="manual-install-btn" class="install-badge-btn" hidden title="Install as app">📱 Install App</button>
+        <p class="hint">When running serverless or without a local model, Touch Grass uses its built-in Fast Smart Engine (&lt;2s response).</p>
       </div>
-    </header>
 
-    <form id="plan-form" novalidate>
-      <fieldset class="time">
-        <legend>Time free</legend>
-        <p class="big-number"><output id="minutes-out" for="minutes">45</output> <span>minutes</span></p>
-        <label class="sr-only" for="minutes">Minutes free</label>
-        <input id="minutes" name="minutes" type="range" min="15" max="240" step="5" value="45">
-        <div class="time-presets" aria-label="Quick time selection">
-          <button type="button" class="preset-btn" data-mins="15">15m</button>
-          <button type="button" class="preset-btn" data-mins="30">30m</button>
-          <button type="button" class="preset-btn active" data-mins="45">45m</button>
-          <button type="button" class="preset-btn" data-mins="60">60m</button>
-          <button type="button" class="preset-btn" data-mins="90">90m</button>
-          <button type="button" class="preset-btn" data-mins="120">2h</button>
-        </div>
-      </fieldset>
-
-      <fieldset class="energy">
-        <legend>Energy</legend>
-        <div class="segments">
-          <input type="radio" id="energy-low" name="energy" value="low">
-          <label for="energy-low">Low</label>
-          <input type="radio" id="energy-medium" name="energy" value="medium" checked>
-          <label for="energy-medium">Medium</label>
-          <input type="radio" id="energy-high" name="energy" value="high">
-          <label for="energy-high">High</label>
-        </div>
-      </fieldset>
-
-      <fieldset class="where">
-        <legend>Where are you?</legend>
-        <button type="button" id="locate" class="secondary location-btn">
-          <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
-          Use my location
-        </button>
-        <p id="locate-status" class="hint" aria-live="polite"></p>
-        <label for="place">Or type a town or city</label>
-        <input id="place" name="place" type="text" autocomplete="off" maxlength="120" placeholder="e.g. Cambridge, Oxford, Seattle">
-        <p class="hint">Your coordinates stay private. Rounded to ~100m before looking up weather & parks.</p>
-      </fieldset>
-
-      <fieldset class="interests">
-        <div class="interests-header">
-          <legend>What sounds good? (optional)</legend>
-          <button type="button" id="surprise" class="surprise-btn" title="Can't decide? Let Gemma pick a spontaneous outdoor adventure">✨ Surprise me</button>
-        </div>
-        <div class="chips">
-          <input type="checkbox" id="i-quiet" name="interest" value="quiet"><label for="i-quiet">Quiet</label>
-          <input type="checkbox" id="i-water" name="interest" value="water"><label for="i-water">Water</label>
-          <input type="checkbox" id="i-views" name="interest" value="views"><label for="i-views">Views</label>
-          <input type="checkbox" id="i-greenery" name="interest" value="greenery"><label for="i-greenery">Greenery</label>
-          <input type="checkbox" id="i-exercise" name="interest" value="exercise"><label for="i-exercise">Exercise</label>
-          <input type="checkbox" id="i-photography" name="interest" value="photography"><label for="i-photography">Photography</label>
-        </div>
-        <label for="custom-interests">Or type your own mood or activity</label>
-        <input id="custom-interests" name="custom-interests" type="text" autocomplete="off" maxlength="80" placeholder="e.g. read a book, dog walk, bird watching">
-      </fieldset>
-
-      <button type="submit" id="go" class="primary">Find somewhere outside</button>
-    </form>
-
-    <p id="error" class="error" role="alert" hidden></p>
-
-    <section id="results" aria-live="polite" hidden>
-      <h2 id="results-heading" tabindex="-1">Suggestions</h2>
-      <div class="weather-row">
-        <p id="weather-line" class="weather"></p>
-        <div id="env-badges" class="env-badges-wrap">
-          <span id="sunset-badge" class="env-badge sunset-badge" hidden>🌅 Sunset</span>
-          <span id="uv-badge" class="env-badge uv-badge" hidden>☀️ UV</span>
-        </div>
+      <div class="settings-card">
+        <h3>Outing Preferences</h3>
+        <label class="setting-toggle-row">
+          <span>🌙 Allow evening & night outings</span>
+          <input type="checkbox" id="pref-allow-dark" checked>
+        </label>
+        <p class="hint">When enabled, gives evening safety guidance instead of pausing suggestions after dark.</p>
       </div>
-      <ul id="notes" class="notes"></ul>
-      <ol id="suggestions" class="suggestions"></ol>
-    </section>
 
-    <section id="outing" hidden>
-      <h2>Your outing</h2>
-      <div class="outing-body">
-        <p id="outing-plan"></p>
-        <p id="outing-coords" class="hint"></p>
-
-        <!-- Interactive Leaflet Mini-Map Container -->
-        <div id="outing-map-wrapper" class="outing-map-wrapper">
-          <div id="outing-map" class="outing-map" aria-label="Route map preview"></div>
-        </div>
-
-        <!-- Outing Action Hub -->
-        <div class="outing-primary-actions">
-          <button type="button" id="start-companion-btn" class="primary companion-start-btn">
-            ⏱️ Start Outing (Companion Mode)
-          </button>
-          <button type="button" id="mark-done" class="secondary">🌱 I Went (Log Journal)</button>
-        </div>
-
-        <div class="nav-links-row">
-          <span class="nav-links-label">Open Navigation:</span>
-          <a id="nav-gmaps" class="button nav-btn" target="_blank" rel="noopener noreferrer">Google Maps</a>
-          <a id="nav-amaps" class="button nav-btn" target="_blank" rel="noopener noreferrer">Apple Maps</a>
-          <a id="nav-osm" class="button nav-btn" target="_blank" rel="noopener noreferrer">OSM</a>
-        </div>
-
-        <div class="social-calendar-row">
-          <button type="button" id="block-gcal" class="cal-btn" title="Block time on Google Calendar">📅 Block Calendar</button>
-          <button type="button" id="download-ics" class="cal-btn" title="Download .ics file for Apple/Outlook">📥 .ics File</button>
-          <button type="button" id="walk-with-me" class="cal-btn" title="Invite a friend or coworker">👋 Walk with Me</button>
-          <button type="button" id="save-card" class="cal-btn">💾 Save Offline Card</button>
-          <button type="button" id="share-card" class="cal-btn" hidden>📤 Share</button>
-        </div>
-
-        <p id="outing-status" class="hint" aria-live="polite"></p>
+      <div class="settings-card">
+        <h3>App & Offline Mode</h3>
+        <p>Touch Grass operates as a Progressive Web App. Cached outings and essential app shell work without internet connection.</p>
+        <button type="button" id="settings-install-btn" class="primary" hidden>📱 Install to Home Screen</button>
       </div>
-    </section>
 
-    <!-- Digital Field Journal & History Section -->
-    <section id="history-section" aria-live="polite">
-      <div class="history-header">
-        <h2>Field Journal & Past Breaks</h2>
-        <button type="button" id="clear-history" class="secondary small">Clear history</button>
+      <div class="settings-card">
+        <h3>Privacy & Attribution</h3>
+        <p class="hint">100% private. Feedback, streaks, and journal logs never leave your device.</p>
+        <p class="hint">Open data provided by <a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> and <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
       </div>
-      <p id="history-empty" class="hint">No outings recorded yet. Step outside and log your first!</p>
-      <ul id="history-list" class="history-list"></ul>
-    </section>
+    </div>
 
     <footer>
-      <p>Open data from OpenStreetMap and Open-Meteo. Runs as a progressive web app with zero tracking.</p>
+      <p>Touch Grass Planner • Runs as a progressive web app with zero tracking.</p>
     </footer>
   </main>
 

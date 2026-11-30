@@ -134,6 +134,96 @@ window.addEventListener("online", updateOnlineStatus);
 window.addEventListener("offline", updateOnlineStatus);
 updateOnlineStatus();
 
+// ---------- App Navigation & View Switching ----------
+function switchTab(targetTab) {
+  const tabs = document.querySelectorAll(".nav-tab");
+  const views = {
+    plan: $("view-plan"),
+    outing: $("view-outing"),
+    journal: $("view-journal"),
+    settings: $("view-settings"),
+  };
+
+  tabs.forEach((tab) => {
+    const isTarget = tab.dataset.tab === targetTab;
+    tab.classList.toggle("active", isTarget);
+    tab.setAttribute("aria-selected", isTarget ? "true" : "false");
+  });
+
+  Object.entries(views).forEach(([name, el]) => {
+    if (!el) return;
+    const isTarget = name === targetTab;
+    el.hidden = !isTarget;
+    el.classList.toggle("active", isTarget);
+  });
+
+  if (targetTab === "outing") {
+    const hasOuting = !!state.current;
+    if ($("outing-empty-state")) $("outing-empty-state").hidden = hasOuting;
+    if ($("outing")) $("outing").hidden = !hasOuting;
+    if (leafletMap) {
+      setTimeout(() => {
+        try { leafletMap.invalidateSize(); } catch {}
+      }, 150);
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    haptic(15);
+    switchTab(btn.dataset.tab);
+  });
+});
+
+const goToPlanBtn = $("go-to-plan-btn");
+if (goToPlanBtn) {
+  goToPlanBtn.addEventListener("click", () => {
+    haptic(15);
+    switchTab("plan");
+  });
+}
+
+const backToSuggestionsBtn = $("back-to-suggestions-btn");
+if (backToSuggestionsBtn) {
+  backToSuggestionsBtn.addEventListener("click", () => {
+    haptic(15);
+    switchTab("plan");
+    const results = $("results");
+    if (results && !results.hidden) {
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+}
+
+// ---------- Settings & Preferences ----------
+const prefAllowDark = $("pref-allow-dark");
+if (prefAllowDark) {
+  const stored = localStorage.getItem("tg_allow_after_dark");
+  prefAllowDark.checked = stored !== null ? stored === "true" : true;
+  prefAllowDark.addEventListener("change", () => {
+    localStorage.setItem("tg_allow_after_dark", String(prefAllowDark.checked));
+  });
+}
+
+function getAllowAfterDark() {
+  const stored = localStorage.getItem("tg_allow_after_dark");
+  return stored !== null ? stored === "true" : true;
+}
+
+const settingsInstallBtn = $("settings-install-btn");
+if (settingsInstallBtn) {
+  settingsInstallBtn.addEventListener("click", () => {
+    if (state.deferredInstallPrompt) {
+      triggerInstall();
+    } else if (isIosSafari()) {
+      showIosHint();
+    }
+  });
+}
+
 // ---------- PWA Install Prompt Banner & iOS Hint ----------
 const installBanner = $("install-banner");
 const installBtn = $("install-btn");
@@ -175,12 +265,14 @@ window.addEventListener("beforeinstallprompt", (e) => {
     showInstallBanner();
   }
   if (manualInstallBtn) manualInstallBtn.hidden = false;
+  if (settingsInstallBtn) settingsInstallBtn.hidden = false;
 });
 
 window.addEventListener("appinstalled", () => {
   state.deferredInstallPrompt = null;
   hideInstallBanner();
   if (manualInstallBtn) manualInstallBtn.hidden = true;
+  if (settingsInstallBtn) settingsInstallBtn.hidden = true;
 });
 
 async function triggerInstall() {
@@ -191,6 +283,7 @@ async function triggerInstall() {
   state.deferredInstallPrompt = null;
   hideInstallBanner();
   if (manualInstallBtn) manualInstallBtn.hidden = true;
+  if (settingsInstallBtn) settingsInstallBtn.hidden = true;
 }
 
 if (installBtn) installBtn.addEventListener("click", triggerInstall);
@@ -430,7 +523,7 @@ function readForm() {
     minutes: Number($("minutes").value),
     energy: document.querySelector('input[name="energy"]:checked').value,
     interests: interests.slice(0, 8),
-    allow_after_dark: true,
+    allow_after_dark: getAllowAfterDark(),
   };
   if (state.coords) {
     body.lat = state.coords.lat;
@@ -719,8 +812,12 @@ function chooseSuggestion(s, item) {
   }
 
   $("outing").hidden = false;
+  if ($("outing-empty-state")) $("outing-empty-state").hidden = true;
+  const outingBadge = $("outing-nav-badge");
+  if (outingBadge) outingBadge.hidden = false;
+
   renderOutingMap(state.coords, s);
-  $("outing").scrollIntoView({ behavior: "smooth", block: "start" });
+  switchTab("outing");
 }
 
 // ---------- Outing Companion Fullscreen ("Put Phone Away" Mode) ----------
@@ -976,7 +1073,11 @@ journalForm.addEventListener("submit", (e) => {
   else journalDialog.removeAttribute("open");
 
   $("mark-done").disabled = true;
-  $("outing-status").textContent = "Field entry logged! Your outdoor streak is growing.";
+  $("outing-status").innerHTML = 'Field entry logged! Your streak is growing. <button type="button" id="view-journal-link" class="back-link-btn" style="margin-left:0.5rem;">View Journal →</button>';
+  const viewJournalLink = $("view-journal-link");
+  if (viewJournalLink) {
+    viewJournalLink.addEventListener("click", () => switchTab("journal"));
+  }
   renderFieldJournalList();
 });
 
